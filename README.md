@@ -2,9 +2,9 @@
 
 The footer links four versions.
 
-- **Selected Work** at `/` features Mitosis, CHITTI and The Beer Cartel.
-- **Story** at `/story/` follows the work in eleven illustrated chapters.
-- **Game** at `/story/#play` opens the drivable island. The game bundle loads on entry.
+- **Selected Work** at `/selected-work/` features Mitosis, CHITTI and The Beer Cartel.
+- **Story**, the homepage at `/`, follows the work in eleven illustrated chapters.
+- **Game** at `/#play` opens the drivable island. The game bundle loads on entry.
 - **Classic** at `/classic/` preserves the original animated BOX page.
 
 ## Run
@@ -34,7 +34,7 @@ Set the real domain in `astro.config.mjs` (`site`).
 | What | File |
 | --- | --- |
 | Story and game copy, dates, links, projects | `src/data/journey.ts` |
-| Homepage | `src/pages/index.astro` |
+| Homepage and Selected Work | `src/pages/index.astro`, `src/pages/selected-work.astro` |
 | Story | `src/pages/story.astro`, `src/styles/global.css`, `src/scripts/page.ts`, `src/scripts/toys.ts` |
 | The game | `src/scripts/game.ts`, `src/scripts/world/*`, `src/styles/game.css` |
 | Sounds and haptics (all synthesised, no audio files) | `src/scripts/audio.ts` |

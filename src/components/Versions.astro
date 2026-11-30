@@ -3,7 +3,7 @@ type Edition = 'Selected Work' | 'Story' | 'Game' | 'Classic';
 interface Props { current: Edition }
 const { current } = Astro.props;
 const editions = [
-  ['Selected Work', '/'], ['Story', '/story/'], ['Game', '/story/#play'], ['Classic', '/classic/'],
+  ['Story', '/'], ['Selected Work', '/selected-work/'], ['Game', '/#play'], ['Classic', '/classic/'],
 ];
 ---
 <nav class="versions" aria-label="Portfolio versions">
