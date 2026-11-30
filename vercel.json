@@ -1,9 +1,5 @@
 {
-  "version": 2,
-  "builds": [
-    {
-      "src": "index.html",
-      "use": "@vercel/static"
-    }
-  ]
+  "framework": "astro",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist"
 }

@@ -1,0 +1,575 @@
+---
+import '@fontsource-variable/mona-sans/wdth.css';
+import '@fontsource/monaspace-neon/latin-400.css';
+import '@fontsource/monaspace-neon/latin-500.css';
+import '@fontsource/monaspace-radon/latin-400.css';
+import Versions from '../components/Versions.astro';
+import '../styles/global.css';
+import '../styles/game.css';
+import { LOGO_ON_DARK, PATH, PERSON, PODIUMS, STOPS, TOOLS, WORKS } from '../data/journey';
+import { fbm } from '../scripts/world/height';
+
+const title = 'Jagadeesh Potupureddy. Product builder, founder of AVNI Studio.';
+const description =
+  'Jagadeesh Potupureddy designs and builds products and runs AVNI Studio in Visakhapatnam. Client products, open source tools and three hackathon podiums, as a page you can read or an island you can drive.';
+const nn = (i: number) => String(i).padStart(2, '0');
+const rupees = (n: number) => '₹' + n.toLocaleString('en-IN');
+const host = (href: string) => href.replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, '');
+const stop = (id: string) => STOPS.find((s) => s.id === id)!;
+const years = [...new Set(WORKS.map((w) => w.year))].sort((a, b) => b - a);
+
+// A hand-cut paper edge: every section is a sheet laid over the one before, like the island's terraces.
+function cutEdge(seed: number, amp = 9, w = 1600, h = 40): string {
+  let d = `M0 ${h}`;
+  for (let x = 0; x <= w; x += 16) {
+    const y = h / 2 + (fbm(x * 0.006 + seed, seed * 3.1) - 0.5) * amp * 3 + (fbm(x * 0.05 + seed * 7, 2) - 0.5) * amp * 0.5;
+    d += ` L${x} ${y.toFixed(1)}`;
+  }
+  return d + ` L${w} ${h} Z`;
+}
+// places on the photographed model, as fractions of the picture
+const spots = [
+  { x: 14.6, y: 17.4, to: 'ch-rover-club', label: 'Rover Club', sub: 'Where it started, 2023' },
+  { x: 29.8, y: 6.6, to: 'ch-technovate', label: 'Technovate', sub: `${rupees(40000)}, 1st runner-up` },
+  { x: 45.5, y: 29.5, to: 'ch-avni', label: 'AVNI Studio', sub: 'Founded Dec 2025' },
+  { x: 62.6, y: 13.2, to: 'ch-podiums', label: 'Mega Hackathon', sub: `${rupees(30000)}, winner` },
+  { x: 88.2, y: 31.6, to: 'ch-podiums', label: 'BioMed Bharat', sub: `${rupees(50000)}, runner-up` },
+  { x: 74.2, y: 60.4, to: 'ch-harbour', label: 'The harbour', sub: `${WORKS.length} products shipped` },
+];
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: PERSON.name,
+  jobTitle: 'Founder and product development head',
+  worksFor: { '@type': 'Organization', name: 'AVNI Studio', url: 'https://www.theavni.studio/' },
+  address: { '@type': 'PostalAddress', addressLocality: 'Visakhapatnam', addressCountry: 'IN' },
+  sameAs: PERSON.links.map((l) => l.href),
+};
+const lab = stop('lab');
+import fs from 'node:fs';
+const has = (p: string) => fs.existsSync(`${process.cwd()}/public${p}`);
+interface Logo { name: string; src: string; dark?: boolean }
+// a logo is only shown if the real file is there; nothing is redrawn
+const logo = (slug: string, name: string, dark = false): Logo[] => {
+  for (const ext of ['svg', 'webp', 'png']) if (has(`/logos/${slug}.${ext}`)) return [{ name, src: `/logos/${slug}.${ext}`, dark }];
+  return [];
+};
+const DARK = new Set<string>(LOGO_ON_DARK);
+const L = (slug: string, name: string) => logo(slug, name, DARK.has(slug));
+const podiumStop = { ...stop('mega'), title: 'Two more podiums, and a win', when: 'Autumn 2026', blurb: 'A child-health app that works with no network, then a database tool that beat the field.', role: undefined, facts: undefined, links: undefined, scribble: undefined, body: ['2026 ended with two more hackathons. At BioMed Bharat, a biotechnology student had an idea for screening children under five, and I built the Android app that made it real. A few weeks later Team AVNI took parda’s engine to the AP Talent Mega Hackathon, pointed it at a bank’s database, and won.'] };
+const chapters = [
+  { id: 'rover-club', year: '2023', stop: stop('rover-club'), art: has('/story/rover-loop.webp') ? '/story/rover-loop.webp' : '/story/ch-rover.webp', logos: L('gitam', 'GITAM') },
+  { id: 'security', year: '2024', stop: stop('security'), art: '/story/ch-hardware.webp', logos: L('intrainz', 'Intrainz') },
+  { id: 'clients', year: '2024', stop: stop('clients'), art: '/story/ch-clients.webp', logos: [...L('sug', 'SUG Creative'), ...L('youngcompete', 'Young Compete')] },
+  { id: 'chitti', year: '2024', stop: { ...stop('chitti'), links: [{ label: 'scorewithchitti.in', href: 'https://www.scorewithchitti.in/' }] }, art: '/story/ch-chitti.webp', logos: L('chitti-lockup', 'CHITTI') },
+  { id: 'technovate', year: '2024', stop: stop('technovate'), art: '/story/ch-pitch.webp', logos: L('gitam', 'GITAM') },
+  { id: 'evan-rios', year: '2025', stop: stop('evan-rios'), art: '/story/ch-remote.webp', logos: [...L('evanrios', 'Evan Rios Projects'), ...L('rioney', 'Rioney Entertainment')] },
+  { id: 'avni', year: '2025', stop: stop('avni'), art: '/story/ch-studio.webp', logos: L('avni', 'AVNI Studio') },
+  { id: 'harbour', year: '2026', stop: stop('harbour'), art: '/story/ch-harbour.webp', logos: [] as Logo[] },
+  { id: 'commons', year: '2026', stop: stop('commons'), art: '/story/ch-tools.webp', logos: [...L('mitosis', 'Mitosis'), ...L('parda', 'parda')] },
+  { id: 'podiums', year: '2026', stop: podiumStop, art: '', obj: '/art/peak.webp', toy: 'summit', logos: [] as Logo[] },
+  { id: 'signal', year: 'Next', stop: stop('signal'), art: '/story/ch-signal.webp', logos: [] as Logo[] },
+].filter((c) => !c.art || has(c.art)) as { id: string; year: string; stop: ReturnType<typeof stop>; art: string; obj?: string; toy?: string; logos: Logo[] }[];
+const clientLogos = ['glowbiz', 'vijaya', 'greedy', 'icepass', 'chams', 'beercartel', 'bunwigi', 'murams', 'gni', 'rioney', 'sug', 'trigent', 'sachi', 'evanrios'].flatMap((sl) => L(sl, sl));
+const toolLogo: Record<string, string> = { Mitosis: L('mitosis', '')[0]?.src ?? '', parda: L('parda-mark', '')[0]?.src ?? L('parda', '')[0]?.src ?? '', PardaDB: '' };
+---
+
+<!doctype html>
+<html lang="en" data-mode="page">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#2A50DC" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" as="image" href="/art/hero-island.webp" media="(min-width: 700px)" />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body>
+    <a class="skip" href="#ch-harbour">Skip to the work</a>
+
+    <!-- ================= The page ================= -->
+    <div id="page">
+      <header class="bar">
+        <a class="bar__name" href="#top">{PERSON.name}</a>
+        <nav class="bar__nav" aria-label="Chapters">
+          <a href="#ch-rover-club">2023</a>
+          <a href="#ch-security">2024</a>
+          <a href="#ch-evan-rios">2025</a>
+          <a href="#ch-harbour">Work</a>
+          <a href="#ch-commons">Tools</a>
+          <a href="#ch-signal">Contact</a>
+        </nav>
+        <div class="bar__right">
+          <div class="modes" role="group" aria-label="How to look around">
+            <button type="button" class="modes__b is-on" data-mode-set="page" aria-pressed="true">Read</button>
+            <button type="button" class="modes__b" data-mode-set="game" aria-pressed="false">Play</button>
+          </div>
+          <span class="found" id="found" title="Chapters read"><i></i><b>00/11</b></span>
+          <button type="button" class="icon-btn" id="sound" aria-pressed="true" aria-label="Sound">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3l4-3v10l-4-3H3z" /><path class="waves" d="M13 7.5a3.5 3.5 0 010 5M15.2 5.4a6.6 6.6 0 010 9.2" /></svg>
+          </button>
+        </div>
+        <div class="bar__route" aria-hidden="true"><i id="route-rover"><svg viewBox="0 0 26 14"><rect x="3" y="3" width="18" height="6" rx="1.500" /><rect x="6" y="0.500" width="10" height="2.500" rx="0.500" /><circle cx="6" cy="11" r="2.500" /><circle cx="13" cy="11" r="2.500" /><circle cx="20" cy="11" r="2.500" /></svg></i></div>
+      </header>
+
+      <section class="hero" id="top">
+        <div class="hero__stage" id="stage">
+          <picture>
+            <source media="(max-width: 700px)" srcset="/art/hero-island-900.webp" />
+            <img class="hero__img" src="/art/hero-island.webp" width="1536" height="1024" alt="A hand-made paper model of a long island with three stepped hills, a dashed route, a small rover, a studio and a harbour, on a blue paper sea." fetchpriority="high" />
+          </picture>
+          <ul class="spots" aria-label="Places on the model">
+            {
+              spots.map((s) => (
+                <li style={`left:${s.x}%;top:${s.y}%`}>
+                  <a class="spot" href={`#${s.to}`}>
+                    <i />
+                    <span class="spot__tag"><b>{s.label}</b>{s.sub}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+          <p class="hero__note" aria-hidden="true">
+            <svg viewBox="0 0 64 44"><path d="M5 40C9 22 28 10 58 8" /><path d="M46 2l12.500 6-9 10" /></svg>
+            <span>you can drive this</span>
+          </p>
+        </div>
+
+        <div class="hero__copy">
+          <p class="hero__where">17.6868° N, 83.2185° E<span>Visakhapatnam, India</span></p>
+          <h1 class="hero__title">I design and build products, and I run the studio that ships them.</h1>
+          <p class="hero__lede">
+            I am Jagadeesh. Founder of AVNI Studio, technical lead at CHITTI, and on three hackathon podiums so far. The last
+            three years are on this page. They are also an island, and you can drive across it.
+          </p>
+          <div class="hero__actions">
+            <button type="button" class="btn btn--light" data-mode-set="game">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4.5v11l9-5.5z" /></svg>
+              Play the island
+            </button>
+            <a class="btn btn--ghost" href="#ch-rover-club">Read the story</a>
+          </div>
+        </div>
+        <svg class="edge" viewBox="0 0 1600 40" preserveAspectRatio="none" aria-hidden="true"><path d={cutEdge(3)} /></svg>
+      </section>
+
+      <main class="story">
+        <!-- Where things stand today, before the story starts -->
+        <section class="nowbar" id="now">
+          <div class="nowbar__in">
+            <p class="nowbar__lead">I like building things that are a bit cooler than they need to be. This is the story of how that turned into a studio, told in the order it happened.</p>
+            <ul class="now">
+              <li><span>Running</span><a href="https://www.theavni.studio/" target="_blank" rel="noopener">AVNI Studio</a>, a product studio in Visakhapatnam with clients in India, the United States and Singapore.</li>
+              <li><span>Leading tech at</span><b>CHITTI</b>, the exam companion used by 6,200+ students at GITAM.</li>
+              <li><span>Just won</span>the <a href="#ch-podiums">AP Talent Mega Hackathon</a> with PardaDB, in October 2026.</li>
+              <li><span>Next</span>Avishkaar Season 4, 27 November 2026.</li>
+            </ul>
+          </div>
+        </section>
+
+        {
+          chapters.map((c, n) => (
+            <section class="ch" id={`ch-${c.id}`} data-year={c.year}>
+              <div class:list={['ch__scene', { 'ch__scene--obj': !!c.obj }]}>
+                {c.art && <img class="ch__art" src={c.art} alt="" width="1536" height="1024" loading="lazy" />}
+                {c.obj && <img class="ch__obj toy" src={c.obj} alt="" loading="lazy" data-toy={c.toy} />}
+                <div class="ch__head">
+                  <p class="ch__no"><b>Chapter {nn(n + 1)}</b><span>{c.stop.when}</span></p>
+                  <h2 class="ch__title">{c.stop.title}</h2>
+                  <p class="ch__lede">{c.stop.blurb}</p>
+                </div>
+                <svg class="edge" viewBox="0 0 1600 40" preserveAspectRatio="none" aria-hidden="true"><path d={cutEdge(20 + n * 7)} /></svg>
+              </div>
+
+              <div class="ch__body">
+                <aside class="ch__side">
+                  {c.logos.length > 0 && (
+                    <ul class="logos">
+                      {c.logos.map((l) => <li class:list={[{ 'is-dark': l.dark }]}><img src={l.src} alt={l.name} loading="lazy" /></li>)}
+                    </ul>
+                  )}
+                  {c.stop.role && <p class="ch__role">{c.stop.role}</p>}
+                  {c.stop.facts && (
+                    <dl class="mini">
+                      {c.stop.facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+                    </dl>
+                  )}
+                  {c.stop.links && (
+                    <ul class="ch__links">
+                      {c.stop.links.slice(0, 4).map((l) => <li><a class="link" href={l.href} target="_blank" rel="noopener">{l.label}</a></li>)}
+                    </ul>
+                  )}
+                </aside>
+
+                <div class="ch__text">
+                  {c.stop.body.map((p, i) => <p class:list={[{ 'ch__first': i === 0 }]}>{p}</p>)}
+                  {c.stop.scribble && <p class="margin-note">{c.stop.scribble}</p>}
+
+                  {c.id === 'security' && (
+                    <div class="bench">
+                      <div class="w w-net">
+                        <p class="w__cap">What travels down the wire</p>
+                        <pre class="w-net__out" id="net-out" aria-live="polite">$ ping island.local</pre>
+                        <button type="button" class="w__go" id="net-go">Send a packet</button>
+                      </div>
+                      <div class="w w-hw">
+                        <p class="w__cap">Hold the other end of it</p>
+                        <div class="w-hw__row">
+                          <button type="button" class="w-hw__switch" id="hw-switch" role="switch" aria-checked="false" aria-label="Power the board"><i></i></button>
+                          <div class="w-hw__leds" aria-hidden="true"><i></i><i></i><i></i></div>
+                          <code id="hw-read">GPIO4 LOW</code>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {c.id === 'chitti' && (
+                    <>
+                      <div class="phones">
+                        {has('/real/chitti-site-m.webp') && <figure class="phone" style="--r:-3deg"><img src="/real/chitti-site-m.webp" alt="scorewithchitti.in on a phone" loading="lazy" /></figure>}
+                        {has('/real/chitti-home.webp') && <figure class="phone" style="--r:2deg"><img src="/real/chitti-home.webp" alt="CHITTI app, home screen" loading="lazy" /></figure>}
+                        {has('/real/chitti-3.webp') && <figure class="phone" style="--r:-1.5deg"><img src="/real/chitti-3.webp" alt="CHITTI app, course videos" loading="lazy" /></figure>}
+                        {has('/real/chitti-4.webp') && <figure class="phone" style="--r:3deg"><img src="/real/chitti-4.webp" alt="CHITTI app, sign in" loading="lazy" /></figure>}
+                      </div>
+                      {has('/real/chitti-site.webp') && (
+                        <figure class="print" style="--r:-0.8deg"><img src="/real/chitti-site.webp" alt="scorewithchitti.in home page: Score smarter, study faster" loading="lazy" /><figcaption>scorewithchitti.in, live</figcaption></figure>
+                      )}
+                    </>
+                  )}
+
+                  {c.id === 'technovate' && (
+                    <div class="spread">
+                      <figure class="print" style="--r:-1.4deg"><img src="/photos/technovate-stage.webp" alt={c.stop.shots![0].alt} loading="lazy" /><figcaption>on stage at the Novotel, 4 Dec 2024</figcaption></figure>
+                      <div class="spread__col">
+                        <div class="cheque cheque--still" style="--r:2deg">
+                          <span class="cheque__band"><b>1st runner-up</b><span>4 Dec 2024</span></span>
+                          <span class="cheque__sum">{rupees(40000)}</span>
+                          <span class="cheque__line"><i>Pay to</i>Jagadeesh and Girish</span>
+                          <span class="cheque__for">Technovate for India, The Times of India × Talrop</span>
+                        </div>
+                        <figure class="print print--s" style="--r:1.5deg"><img src="/photos/technovate-group.webp" alt={c.stop.shots![1].alt} loading="lazy" /><figcaption>all the finalists</figcaption></figure>
+                      </div>
+                    </div>
+                  )}
+
+                  {c.id === 'technovate' && has('/story/play-climb.webp') && (
+                    <button type="button" class="reel" data-mode-set="game">
+                      <img src="/story/play-climb.webp" alt="The rover climbing the road up Mt. Technovate in the game, toward a cheque for 40,000 rupees" width="720" height="450" loading="lazy" />
+                      <span class="reel__cap"><b>This hill is real.</b> In Play mode it is 40,000 rupees high, and there is a road to the top.</span>
+                      <span class="reel__go"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4.5v11l9-5.5z" /></svg>Drive up it</span>
+                    </button>
+                  )}
+
+                  {c.id === 'clients' && has('/shots/sug.webp') && (
+                    <figure class="print" style="--r:-0.8deg"><img src="/shots/sug.webp" alt="SUG Creative home page" loading="lazy" /><figcaption>{c.stop.shots![0].caption}</figcaption></figure>
+                  )}
+
+                  {c.id === 'evan-rios' && (
+                    <>
+                      <div class="spread spread--even">
+                        <figure class="print" style="--r:-1deg"><img src="/shots/rioney.webp" alt="Rioney Entertainment home page" loading="lazy" /><figcaption>Rioney Entertainment</figcaption></figure>
+                        <figure class="print" style="--r:1.3deg"><img src="/shots/evanrios.webp" alt="Evan Rios Projects home page" loading="lazy" /><figcaption>Evan Rios Projects</figcaption></figure>
+                      </div>
+                      <h3 class="ch__sub">Meanwhile, things nobody asked me to build</h3>
+                      <div class="quests">
+                        <article>
+                          <h4>Agents</h4>
+                          <p>{lab.body[0].replace(/^Agents\.\s*/, '')}</p>
+                          <div class="w w-agent">
+                            <ul id="agent-list">
+                              <li>Read 40 support emails</li>
+                              <li>Group them by problem</li>
+                              <li>Draft the replies</li>
+                              <li>File the three real bugs</li>
+                            </ul>
+                            <button type="button" class="w__go" id="agent-go">Hand it to an agent</button>
+                          </div>
+                        </article>
+                        <article>
+                          <h4>A cloud on my desk</h4>
+                          <p>{lab.body[1].replace(/^[^.]+\.\s*/, '')}</p>
+                          <h4 class="gap">A search engine that sees</h4>
+                          <p>{lab.body[2].replace(/^[^.]+\.\s*/, '')}</p>
+                        </article>
+                        <article>
+                          <h4>The palindrome essay</h4>
+                          <p>{lab.body[3].replace(/^[^.]+\.\s*/, '')}</p>
+                          <div class="w w-pal">
+                            <label for="pal-in">The check I could not write. Try a word.</label>
+                            <input id="pal-in" type="text" placeholder="malayalam" spellcheck="false" autocomplete="off" />
+                            <output id="pal-out" for="pal-in"></output>
+                          </div>
+                        </article>
+                      </div>
+                    </>
+                  )}
+
+                  {c.id === 'avni' && (
+                    <div class="spread spread--even">
+                      <figure class="print" style="--r:-1.2deg"><img src="/shots/avni.webp" alt="AVNI Studio home page" loading="lazy" /><figcaption>theavni.studio</figcaption></figure>
+                      <figure class="print" style="--r:1deg"><img src={has('/real/avnix-analytics.webp') ? '/real/avnix-analytics.webp' : '/shots/avnix.webp'} alt="AvniX Restaurants" loading="lazy" /><figcaption>AvniX Restaurants, our own product</figcaption></figure>
+                    </div>
+                  )}
+
+                  {c.id === 'harbour' && (
+                    <>
+                      {clientLogos.length > 0 && (
+                        <ul class="wall" aria-label="Clients">
+                          {clientLogos.map((l) => <li class:list={[{ 'is-dark': l.dark }]}><img src={l.src} alt={l.name} loading="lazy" /></li>)}
+                        </ul>
+                      )}
+                      {years.map((y) => (
+                        <div class="year">
+                          <p class="year__n">{y}</p>
+                          <ul class="rows">
+                            {WORKS.filter((w) => w.year === y).map((w) => (
+                              <li class="row" data-shot={w.shot ?? ''} style={`--tint:${w.tint}`}>
+                                <button type="button" class="row__top" aria-expanded="false">
+                                  <span class="row__name">{w.name}</span>
+                                  <span class="row__kind">{w.kind}</span>
+                                  <span class="row__where">{w.where}</span>
+                                  <svg class="row__plus" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>
+                                </button>
+                                <div class="row__more">
+                                  <div class="row__inner">
+                                    {w.shot && <img src={w.shot} alt={`${w.name}, home screen`} loading="lazy" width="1200" height="750" />}
+                                    <div>
+                                      <p>{w.what}</p>
+                                      {w.href && <a class="link" href={w.href} target="_blank" rel="noopener">{host(w.href)}</a>}
+                                    </div>
+                                  </div>
+                                </div>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                    </>
+                  )}
+
+                  {c.id === 'commons' && (
+                    <div class="tools">
+                      {TOOLS.map((t) => (
+                        <article class="tool-card">
+                          <header>
+                            {toolLogo[t.name] && <img class="tool-card__logo" src={toolLogo[t.name]} alt="" loading="lazy" />}
+                            <h3>{t.name}</h3>
+                            <p class="tool-card__line">{t.line}</p>
+                          </header>
+                          <p class="tool-card__body">{t.body}</p>
+                          {t.command && (
+                            <div class="cmd">
+                              <code>{t.command}</code>
+                              <button type="button" class="cmd__copy" data-copy={t.command} aria-label={`Copy the install command for ${t.name}`}>Copy</button>
+                            </div>
+                          )}
+                          {t.name === 'Mitosis' && (
+                            <div class="w w-split" id="split">
+                              <div class="w-split__dock" id="split-dock"><button type="button" class="w-split__app" aria-label="Clone this app"><span>S</span></button></div>
+                              <p class="w__hint">Click the app. <button type="button" class="w__reset" id="split-reset">reset</button></p>
+                            </div>
+                          )}
+                          {t.name === 'parda' && (
+                            <div class="w w-parda">
+                              <label for="parda-in">Type something private</label>
+                              <input id="parda-in" type="text" value="Ravi Kumar, ravi@gmail.com, 98765 43210" spellcheck="false" autocomplete="off" />
+                              <output id="parda-out" for="parda-in"></output>
+                              <p class="w__hint">A toy version. The real one runs a model on your machine.</p>
+                            </div>
+                          )}
+                          {t.name === 'PardaDB' && (
+                            <div class="w w-roles">
+                              <div class="w-roles__tabs" role="group" aria-label="Query as">
+                                <button type="button" data-role="admin" aria-pressed="true">Admin</button>
+                                <button type="button" data-role="support" aria-pressed="false">Support</button>
+                                <button type="button" data-role="analyst" aria-pressed="false">Analyst</button>
+                              </div>
+                              <table>
+                                <thead><tr><th>name</th><th>card_no</th><th>balance</th></tr></thead>
+                                <tbody id="roles-body">
+                                  <tr><td>Asha Rao</td><td>4111 1111 1111 1111</td><td>₹82,450</td></tr>
+                                  <tr><td>Imran Shaik</td><td>5500 0000 0000 0004</td><td>₹6,10,900</td></tr>
+                                </tbody>
+                              </table>
+                            </div>
+                          )}
+                          <dl class="mini">
+                            {t.facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+                          </dl>
+                          <p class="tool-card__stack">{t.stack}</p>
+                          <p class="tool-card__links">
+                            <a class="link" href={t.href} target="_blank" rel="noopener">GitHub</a>
+                            {t.site && <a class="link" href={t.site} target="_blank" rel="noopener">{host(t.site)}</a>}
+                          </p>
+                        </article>
+                      ))}
+                    </div>
+                  )}
+
+                  {c.id === 'podiums' && (
+                    <>
+                      <div class="cheques">
+                        {PODIUMS.map((p, i) => (
+                          <button type="button" class:list={['cheque', { 'cheque--win': p.placing === 'Winner' }]} data-podium={p.id} aria-expanded={i === 2 ? 'true' : 'false'} style={`--r:${[-2.2, 1.4, -0.8][i]}deg`}>
+                            <span class="cheque__band"><b>{p.placing}</b><span>{p.when}</span></span>
+                            <span class="cheque__sum">{rupees(p.prize!)}</span>
+                            <span class="cheque__line"><i>Pay to</i>{p.id === 'mega' ? 'Team AVNI' : p.id === 'biomed' ? 'Team Poshan' : 'Jagadeesh and Girish'}</span>
+                            <span class="cheque__for">{p.role!.replace(/^[^.]+\.\s*/, '')}</span>
+                          </button>
+                        ))}
+                      </div>
+                      <p class="total">Three cheques, <b>{rupees(120000)}</b> in all. Pick one up.</p>
+                      {PODIUMS.map((p, i) => (
+                        <article class="podium" id={`podium-${p.id}`} hidden={i !== 2}>
+                          <div class="podium__text">
+                            <h3>{p.title}</h3>
+                            {p.body.slice(0, 3).map((t) => <p>{t}</p>)}
+                            {p.links && <a class="link" href={p.links[0].href} target="_blank" rel="noopener">{p.links[0].label}</a>}
+                          </div>
+                          {p.shots && (
+                            <figure class="print" style={`--r:${[1.6, -1.4, 1.1][i]}deg`}>
+                              <img src={p.shots[0].src} alt={p.shots[0].alt} loading="lazy" />
+                              <figcaption>{p.shots[0].caption ?? p.place}</figcaption>
+                            </figure>
+                          )}
+                        </article>
+                      ))}
+                      <p class="aside">Also first place at CodeX, the Young Compete coding contest, in December 2024, and three days in the KPMG capture-the-flag in October 2026.</p>
+                    </>
+                  )}
+
+                  {c.id === 'signal' && (
+                    <div class="signal">
+                      <p class="foot__row">
+                        <a class="foot__mail" href={`mailto:${PERSON.email}`}>{PERSON.email}</a>
+                        <button type="button" class="btn btn--ink btn--s" id="mail-copy" data-copy={PERSON.email}>Copy</button>
+                      </p>
+                      <ul class="foot__links">
+                        {PERSON.links.map((l) => <li><a class="link" href={l.href} target="_blank" rel="noopener">{l.label}</a></li>)}
+                      </ul>
+                      <ol class="path" id="path-list">
+                        <li class="path__rover" aria-hidden="true"><img src="/art/rover.webp" alt="" width="720" height="690" loading="lazy" /></li>
+                        {PATH.map((r) => (
+                          <li>
+                            <span class="path__when">{r.when}{r.now && <em>now</em>}</span>
+                            <span class="path__what"><b>{r.org}</b>{r.role}</span>
+                            <span class="path__where">{r.where}</span>
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </section>
+          ))
+        }
+      </main>
+
+      <footer class="foot" id="contact">
+        <svg class="edge edge--flip" viewBox="0 0 1600 40" preserveAspectRatio="none" aria-hidden="true"><path d={cutEdge(11)} /></svg>
+        <div class="foot__in">
+          <Versions current="Story" />
+        </div>
+      </footer>
+
+      <div class="peek" id="peek" aria-hidden="true"><img alt="" /></div>
+      <canvas id="confetti" aria-hidden="true"></canvas>
+    </div>
+
+    <!-- ================= The game ================= -->
+    <div id="game" aria-hidden="true">
+      <canvas id="world" tabindex="0" aria-label="A model island. Drive with W A S D or the arrow keys. Press N to be driven to the next place."></canvas>
+      <div id="labels" aria-hidden="true"></div>
+      <div id="stick" aria-hidden="true"><i></i></div>
+      <div id="veil" aria-hidden="true"></div>
+
+      <div class="g-load" id="g-load">
+        {has('/story/signal-loop.webp') && <img class="g-load__art" src="/story/signal-loop.webp" alt="" loading="lazy" />}
+        <p class="g-load__title">Building the island</p>
+        <p class="g-load__step" id="g-step">Fetching the model kit</p>
+        <button type="button" class="btn btn--ghost" data-mode-set="page">Back to the page</button>
+      </div>
+
+      <div class="g-top g-top--left">
+        <button type="button" class="chip" data-mode-set="page" data-sfx aria-label="Leave the game and read the page">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6" /></svg>
+          <span>Read instead</span>
+        </button>
+        <p class="g-read" aria-hidden="true"><span class="g-mark"><i></i><b id="ro-mark">0/0</b></span><span id="ro-speed"></span><span id="ro-odo"></span><span id="ro-coord"></span></p>
+      </div>
+
+      <nav class="g-top g-top--right" aria-label="Game controls">
+        <div class="garage-wrap">
+          <button type="button" class="chip" id="btn-vehicle" aria-expanded="false" aria-controls="garage" data-sfx>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="5.5" cy="13.5" r="2" /><circle cx="14.5" cy="13.5" r="2" /><path d="M3 13.5V9l3-3.5h6l4 3.5v4.500M7.500 13.5h5" /></svg>
+            <span id="btn-vehicle-label">Rover</span><kbd>V</kbd>
+          </button>
+          <div class="garage" id="garage" role="radiogroup" aria-label="Choose a vehicle"></div>
+        </div>
+        <button type="button" class="chip" id="btn-map" aria-pressed="false" data-sfx>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.500 5l5-2 5 2 5-2v12l-5 2-5-2-5 2zM7.500 3v12M12.500 5v12" /></svg>
+          <span>Map</span><kbd>M</kbd>
+        </button>
+        <button type="button" class="chip chip--icon" id="g-sound" aria-pressed="true" aria-label="Sound" data-sfx>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3l4-3v10l-4-3H3z" /><path class="waves" d="M13 7.5a3.5 3.5 0 010 5M15.2 5.4a6.6 6.6 0 010 9.2" /></svg>
+        </button>
+      </nav>
+
+      <aside id="note" class="note" aria-live="polite">
+        <p class="note__meta"><span class="note__n"></span><span class="note__place"></span><time class="note__when"></time></p>
+        <h2 class="note__title"></h2>
+        <p class="note__blurb"></p>
+        <button id="note-open" class="btn btn--ink btn--s" type="button" data-sfx>Open the note<kbd>Enter</kbd></button>
+      </aside>
+
+      <p class="g-hint" aria-hidden="true">
+        <span class="for-keys"><kbd>WASD</kbd> drive <kbd>Space</kbd> handbrake <kbd>N</kbd> next place <kbd>C</kbd> camera <kbd>H</kbd> horn <kbd>R</kbd> reset</span>
+        <span class="for-touch">Drag to drive. Tap the ground to go there.</span>
+      </p>
+      <p class="g-toast" id="toast" role="status"></p>
+
+      <footer id="rail" class="rail">
+        <div class="rail__where">
+          <details class="game-versions"><summary>Versions</summary><div><Versions current="Game" /></div></details>
+          <p id="rail-place" class="rail__place">Landing</p>
+          <p id="rail-count" class="rail__count">00/14</p>
+        </div>
+        <ol class="rail__ticks" id="rail-ticks" aria-label="Places along the route"></ol>
+        <div class="rail__go">
+          <button id="btn-prev" class="chip chip--icon" type="button" aria-label="Previous place" data-sfx>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6" /></svg>
+          </button>
+          <button id="btn-next" class="btn btn--ink btn--s" type="button" data-sfx>
+            <span class="rail__next-k">Next</span><span id="btn-next-label">Base Camp</span><kbd>N</kbd>
+          </button>
+        </div>
+      </footer>
+
+      <div id="sheet-scrim"></div>
+      <aside id="sheet" class="sheet" role="dialog" aria-modal="true" aria-label="Field note" aria-hidden="true">
+        <button id="sheet-close" class="chip chip--icon sheet__close" type="button" aria-label="Close the note">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" /></svg>
+        </button>
+        <div id="sheet-body" class="sheet__body"></div>
+        <div class="sheet__foot">
+          <button id="sheet-next" class="btn btn--ink btn--s" type="button" data-sfx><span id="sheet-next-label">Drive on</span></button>
+        </div>
+      </aside>
+    </div>
+
+    <svg class="grain" aria-hidden="true"><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" /><feColorMatrix values="0 0 0 0 0.1  0 0 0 0 0.1  0 0 0 0 0.3  0 0 0 0.5 0" /></filter><rect width="100%" height="100%" filter="url(#grain)" /></svg>
+
+    <script>
+      import '../scripts/page';
+    </script>
+  </body>
+</html>
