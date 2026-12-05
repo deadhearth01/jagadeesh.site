@@ -1,0 +1,11 @@
+# Jagadeesh Potupureddy
+
+> Product builder in Visakhapatnam, India. Founder of AVNI Studio and technical lead at CHITTI.
+
+## Portfolio
+
+- [Complete portfolio](/portfolio.md): Profile, contact links, selected projects, experience, field notes, client work and software tools in one document.
+- [Selected work](/selected-work/index.md): Mitosis, CHITTI and The Beer Cartel, with links to the products.
+- [Story](/story/index.md): Career timeline, projects, hackathons and interests.
+- [Game](/game.md): The island route and what each stop represents.
+- [Classic](/classic/index.md): Text of the original portfolio.

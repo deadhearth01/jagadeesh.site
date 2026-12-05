@@ -2,15 +2,14 @@
 import '@fontsource-variable/mona-sans';
 import Versions from '../components/Versions.astro';
 import { PERSON } from '../data/journey';
-const projects = [
-  { name: 'CHITTI', field: 'Education', description: 'I lead the tech behind CHITTI. GITAM students use it to find subject notes, past papers and revision videos before an exam.', href: 'https://www.scorewithchitti.in/', image: '/real/chitti-site.webp', alt: 'CHITTI’s study platform', link: 'Visit CHITTI' },
-  { name: 'The Beer Cartel', field: 'Studio work', description: 'A Hyderabad taproom needed a menu its staff could change between shifts. We built the guest menu, weekend pricing and the tools behind the counter.', href: 'https://www.thebeercartel.in/menu', image: '/shots/beercartel.webp', alt: 'The Beer Cartel website', link: 'Open the menu' },
-];
+import { featured, projects } from '../data/selected-work';
 ---
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <link rel="alternate" type="text/markdown" href="/selected-work/index.md" />
+    <link rel="describedby" type="text/plain" href="/llms.txt" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Jagadeesh Potupureddy — Selected Work</title>
     <meta name="description" content="Jagadeesh Potupureddy, product builder and founder of AVNI Studio in Visakhapatnam. Selected apps, education tools and studio work." />
@@ -39,9 +38,9 @@ const projects = [
           </div>
           <div class="feature-copy">
             <div class="field">Independent app <span>/</span> macOS</div>
-            <h3>Mitosis</h3>
-            <p>Two Slack accounts. Two Dock icons. I built Mitosis to give each copy of a Mac app its own login and data.</p>
-            <a class="action" href="https://github.com/deadhearth01/Mitosis/releases/latest">Get Mitosis <span>↗</span></a>
+            <h3>{featured.name}</h3>
+            <p>{featured.description}</p>
+            <a class="action" href={featured.href}>{featured.link} <span>↗</span></a>
           </div>
         </article>
         <div class="pair">

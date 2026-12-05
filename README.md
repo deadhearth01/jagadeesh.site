@@ -7,6 +7,8 @@ The footer links four versions.
 - **Game** at `/#play` opens the drivable island. The game bundle loads on entry.
 - **Classic** at `/classic/` preserves the original animated BOX page.
 
+The **For agents** footer link opens `/portfolio.md`, a single Markdown document covering all four editions. Agents can also start at `/llms.txt` and follow its links to individual editions. Astro generates the Markdown from the portfolio data at build time.
+
 ## Run
 
 Astro 7 needs Node 22.23.4 or newer. On this Mac the Homebrew Node works:

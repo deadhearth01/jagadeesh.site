@@ -9,6 +9,7 @@ const editions = [
 <nav class="versions" aria-label="Portfolio versions">
   <strong>Versions</strong>
   {editions.map(([label, href]) => <a href={href} aria-current={label === current ? 'page' : undefined}>{label}</a>)}
+  <a href="/portfolio.md" type="text/markdown">For agents</a>
 </nav>
 <style>
   .versions { display:flex; flex-wrap:wrap; align-items:center; gap: 0 1.25rem; font: 500 14px/1.4 system-ui,sans-serif; }
